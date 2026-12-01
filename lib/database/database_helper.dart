@@ -1,6 +1,19 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../models/producto.dart';
+
+/// Excepción propia que se lanza cuando falla una operación de base de datos.
+class BaseDatosException implements Exception {
+  final String mensaje;
+  final Object? error;
+
+  const BaseDatosException(this.mensaje, [this.error]);
+
+  @override
+  String toString() => 'BaseDatosException: $mensaje (${error ?? ''})';
+}
+
 /// Administrador de la base de datos local SQLite.
 ///
 /// Implementa el patrón Singleton: existe una única instancia de esta clase
@@ -50,5 +63,69 @@ class DatabaseHelper {
         cantidad INTEGER NOT NULL CHECK (cantidad >= 0)
       )
     ''');
+  }
+
+  // ---------------------------------------------------------------------------
+  // OPERACIONES CRUD
+  // ---------------------------------------------------------------------------
+
+  /// CREATE: inserta un producto nuevo y devuelve el id generado por SQLite.
+  ///
+  /// No se envía el id: toMap() lo omite cuando es null y aquí se elimina
+  /// por seguridad, para que SQLite lo asigne con AUTOINCREMENT.
+  Future<int> insertarProducto(Producto producto) async {
+    try {
+      final db = await database;
+      final datos = producto.toMap()..remove('id');
+      return await db.insert(tablaProductos, datos);
+    } catch (e) {
+      throw BaseDatosException('No se pudo guardar el producto.', e);
+    }
+  }
+
+  /// READ: devuelve todos los productos ordenados alfabéticamente por nombre.
+  Future<List<Producto>> obtenerProductos() async {
+    try {
+      final db = await database;
+      final filas = await db.query(
+        tablaProductos,
+        orderBy: 'nombre COLLATE NOCASE ASC',
+      );
+      return filas.map(Producto.fromMap).toList();
+    } catch (e) {
+      throw BaseDatosException('No se pudieron cargar los productos.', e);
+    }
+  }
+
+  /// UPDATE: actualiza el producto identificado por su id.
+  /// Devuelve la cantidad de filas afectadas (1 si se actualizó, 0 si no existía).
+  Future<int> actualizarProducto(Producto producto) async {
+    if (producto.id == null) {
+      throw const BaseDatosException(
+        'No se puede actualizar un producto sin identificador.',
+      );
+    }
+    try {
+      final db = await database;
+      return await db.update(
+        tablaProductos,
+        producto.toMap(),
+        where: 'id = ?',
+        whereArgs: [producto.id],
+      );
+    } catch (e) {
+      throw BaseDatosException('No se pudo actualizar el producto.', e);
+    }
+  }
+
+  /// DELETE: elimina únicamente el producto con el id indicado.
+  /// Devuelve la cantidad de filas afectadas (1 si se eliminó, 0 si no existía).
+  Future<int> eliminarProducto(int id) async {
+    try {
+      final db = await database;
+      return await db.delete(tablaProductos, where: 'id = ?', whereArgs: [id]);
+    } catch (e) {
+      throw BaseDatosException('No se pudo eliminar el producto.', e);
+    }
   }
 }
