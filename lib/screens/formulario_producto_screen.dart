@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../database/database_helper.dart';
 import '../models/producto.dart';
+import '../utils/validadores.dart';
 
 /// Formulario para registrar un producto nuevo o editar uno existente.
 ///
@@ -51,20 +52,16 @@ class _FormularioProductoScreenState extends State<FormularioProductoScreen> {
   }
 
   Future<void> _guardar() async {
+    // Ejecuta los validadores de todos los campos. Si alguno falla,
+    // se muestran los mensajes bajo cada campo y NO se guarda nada.
     if (!_formKey.currentState!.validate()) return;
 
-    final precio = double.tryParse(_precioCtrl.text.trim());
-    final cantidad = int.tryParse(_cantidadCtrl.text.trim());
-    if (precio == null || cantidad == null) {
-      _mostrarError('Revise el precio y la cantidad ingresados.');
-      return;
-    }
-
+    // En este punto los valores ya fueron validados, por eso se usa "!".
     final datos = Producto(
       nombre: _nombreCtrl.text.trim(),
       descripcion: _descripcionCtrl.text.trim(),
-      precio: precio,
-      cantidad: cantidad,
+      precio: Validadores.convertirPrecio(_precioCtrl.text)!,
+      cantidad: Validadores.convertirCantidad(_cantidadCtrl.text)!,
     );
 
     setState(() => _guardando = true);
@@ -122,6 +119,7 @@ class _FormularioProductoScreenState extends State<FormularioProductoScreen> {
               ),
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.next,
+              validator: Validadores.validarNombre,
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -147,6 +145,7 @@ class _FormularioProductoScreenState extends State<FormularioProductoScreen> {
                 signed: true,
               ),
               textInputAction: TextInputAction.next,
+              validator: Validadores.validarPrecio,
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -157,6 +156,7 @@ class _FormularioProductoScreenState extends State<FormularioProductoScreen> {
               ),
               keyboardType: const TextInputType.numberWithOptions(signed: true),
               textInputAction: TextInputAction.done,
+              validator: Validadores.validarCantidad,
               onFieldSubmitted: (_) => _guardar(),
             ),
             const SizedBox(height: 24),
