@@ -1,30 +1,61 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:inventario_sqlite/main.dart';
+import 'package:inventario_sqlite/models/producto.dart';
+import 'package:inventario_sqlite/widgets/producto_card.dart';
+
+Widget _envolver(Widget hijo) => MaterialApp(home: Scaffold(body: hijo));
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('ProductoCard muestra los cuatro datos del producto',
+      (tester) async {
+    const producto = Producto(
+      id: 1,
+      nombre: 'Cuaderno',
+      descripcion: 'Rayado',
+      precio: 3.5,
+      cantidad: 25,
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(_envolver(
+      ProductoCard(producto: producto, onEditar: () {}, onEliminar: () {}),
+    ));
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('Cuaderno'), findsOneWidget);
+    expect(find.text('Rayado'), findsOneWidget);
+    expect(find.text('Precio: \$3.50'), findsOneWidget);
+    expect(find.text('Cantidad: 25'), findsOneWidget);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('ProductoCard muestra "Sin descripción" si está vacía',
+      (tester) async {
+    const producto = Producto(id: 2, nombre: 'Lápiz', precio: 0.5, cantidad: 100);
+
+    await tester.pumpWidget(_envolver(
+      ProductoCard(producto: producto, onEditar: () {}, onEliminar: () {}),
+    ));
+
+    expect(find.text('Sin descripción'), findsOneWidget);
+  });
+
+  testWidgets('ProductoCard ejecuta las acciones de editar y eliminar',
+      (tester) async {
+    var editado = false;
+    var eliminado = false;
+    const producto = Producto(id: 3, nombre: 'Regla', precio: 1.2, cantidad: 15);
+
+    await tester.pumpWidget(_envolver(
+      ProductoCard(
+        producto: producto,
+        onEditar: () => editado = true,
+        onEliminar: () => eliminado = true,
+      ),
+    ));
+
+    await tester.tap(find.byTooltip('Editar'));
+    await tester.tap(find.byTooltip('Eliminar'));
+
+    expect(editado, isTrue);
+    expect(eliminado, isTrue);
   });
 }
