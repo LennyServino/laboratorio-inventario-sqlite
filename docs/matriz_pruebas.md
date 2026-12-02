@@ -98,5 +98,5 @@ Resultado obtenido: `No issues found! (ran in 0.9s)` — [captura](evidencias/E9
 | E5 | Eliminación | [E5_eliminacion.png](evidencias/E5_eliminacion.png) · [E5_eliminacion_despues.png](evidencias/E5_eliminacion_despues.png) |
 | E6 | Validaciones | [E6_validaciones.png](evidencias/E6_validaciones.png) · [E6_validaciones_2.png](evidencias/E6_validaciones_2.png) · [E6_descripcion_vacia.png](evidencias/E6_descripcion_vacia.png) |
 | E7 | Persistencia | [E7_persistencia_antes.png](evidencias/E7_persistencia_antes.png) · [E7_persistencia_recientes.png](evidencias/E7_persistencia_recientes.png) · [E7_persistencia.png](evidencias/E7_persistencia.png) |
-| E8 | Matriz de pruebas | [E8_matriz_pruebas.png](evidencias/E8_matriz_pruebas.png) |
+| E8 | Matriz de pruebas | [E8_matriz_pruebas.png](evidencias/E8_matriz_pruebas.png) · [E8_matriz_pruebas_2.png](evidencias/E8_matriz_pruebas_2.png) |
 | E9 | Análisis estático y pruebas automatizadas (adicional) | [E9_analyze_test.png](evidencias/E9_analyze_test.png) |
